@@ -29,6 +29,8 @@
     background-color: #0f1613;
     color: #f2f4ef;
     scroll-behavior: smooth;
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
   }
 
   h1, h2, h3, .font-display {

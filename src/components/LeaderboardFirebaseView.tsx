@@ -235,7 +235,28 @@ export function LeaderboardFirebaseView({
           </button>
         </div>
 
-        {leaderboard.length === 0 ? (
+        {!isAuthenticated ? (
+          <div className="rounded-xl border border-[#D4AF37]/30 bg-[#0F1613] p-8 sm:p-10 text-center space-y-4">
+            <Lock className="mx-auto h-8 w-8 text-[#D4AF37]" aria-hidden="true" />
+            <div className="space-y-1.5">
+              <p className="text-sm font-semibold text-[#F2F4EF]">
+                Masuk dengan Google untuk Membuka Leaderboard &amp; Try Out
+              </p>
+              <p className="mx-auto max-w-md text-xs text-[#B8C7BC]">
+                Peringkat nasional dan fitur Try Out CAT BKN serta Mini Try Out terhubung langsung dengan akun Google Anda.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void onLogin()}
+              disabled={isLoggingIn}
+              className="inline-flex items-center gap-2 rounded-lg bg-[#D4AF37] px-5 py-2.5 text-xs font-semibold text-[#0F1613] hover:bg-[#E6CB7A] disabled:opacity-50 cursor-pointer"
+            >
+              <span>{isLoggingIn ? 'Memproses Masuk...' : 'Masuk dengan Google Sekarang'}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        ) : leaderboard.length === 0 ? (
           <div className="rounded-xl border border-[#A4B8AA]/12 bg-[#0F1613] p-10 text-center space-y-3">
             <Users className="mx-auto h-8 w-8 text-[#7F9486]" aria-hidden="true" />
             <p className="text-sm text-[#C7D4CB]">Belum ada peserta yang mengirimkan skor ke Leaderboard Cloud.</p>

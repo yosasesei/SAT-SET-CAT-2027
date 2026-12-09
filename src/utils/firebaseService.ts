@@ -1,14 +1,15 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import {
   getAuth,
+  getRedirectResult,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   type User,
 } from 'firebase/auth';
 import {
   doc,
-  getDoc,
   getDocFromServer,
   getFirestore,
   setDoc,
@@ -20,6 +21,12 @@ import {
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 import type { AuthUserProfile, HasilTryOut, LeaderboardEntry } from '../types/cpns';
+import {
+  isCapacitorNative,
+  isMobileUserAgent,
+  isStandalonePwa,
+  shouldPreferAuthRedirect,
+} from './mobilePlatform';
 
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
@@ -55,6 +62,16 @@ export function initAuth(
   onAuthSuccess?: (user: AuthUserProfile) => void,
   onAuthFailure?: () => void
 ) {
+  void getRedirectResult(auth)
+    .then((result) => {
+      if (result?.user) {
+        onAuthSuccess?.(toAuthUserProfile(result.user));
+      }
+    })
+    .catch(() => {
+      // Ignore redirect errors on initial load
+    });
+
   return onAuthStateChanged(auth, (user: User | null) => {
     if (user) {
       onAuthSuccess?.(toAuthUserProfile(user));
@@ -65,10 +82,40 @@ export function initAuth(
 }
 
 export async function googleSignIn(): Promise<AuthUserProfile> {
+  if (isSigningIn && auth.currentUser) {
+    return toAuthUserProfile(auth.currentUser);
+  }
   try {
     isSigningIn = true;
-    const result = await signInWithPopup(auth, provider);
-    return toAuthUserProfile(result.user);
+    const preferRedirect = shouldPreferAuthRedirect({
+      isNative: isCapacitorNative(),
+      isStandalone: isStandalonePwa(),
+      isMobileUa: typeof navigator !== 'undefined' ? isMobileUserAgent(navigator.userAgent) : false,
+    });
+
+    if (preferRedirect) {
+      await signInWithRedirect(auth, provider);
+      return await new Promise<AuthUserProfile>(() => {
+        // Page redirects to Google OAuth
+      });
+    }
+
+    try {
+      const result = await signInWithPopup(auth, provider);
+      return toAuthUserProfile(result.user);
+    } catch (err) {
+      const code = (err as { code?: string })?.code ?? '';
+      if (
+        code === 'auth/popup-blocked' ||
+        code === 'auth/operation-not-supported-in-this-environment'
+      ) {
+        await signInWithRedirect(auth, provider);
+        return await new Promise<AuthUserProfile>(() => {
+          // Page redirects to Google OAuth
+        });
+      }
+      throw err;
+    }
   } finally {
     isSigningIn = false;
   }

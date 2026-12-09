@@ -6,3 +6,14 @@ coverage/
 *.log
 .env*
 !.env.example
+.playwright-cli/
+.capacitor/
+
+# Capacitor Native Build Outputs (Android & iOS)
+android/
+ios/
+*.apk
+*.aab
+*.ipa
+*.keystore
+*.jks

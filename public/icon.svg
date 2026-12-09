@@ -1,0 +1,15 @@
+<svg viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="satSetGold" x1="64" y1="64" x2="448" y2="448" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2E2B1" />
+      <stop offset="55%" stop-color="#D4AF37" />
+      <stop offset="100%" stop-color="#9D7D28" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0F1613" />
+  <rect x="24" y="24" width="464" height="464" rx="96" fill="#16201C" stroke="url(#satSetGold)" stroke-width="20" />
+  <path d="M108 160H214" stroke="#7F9486" stroke-width="18" stroke-linecap="round" />
+  <path d="M108 224H182" stroke="#7F9486" stroke-width="18" stroke-linecap="round" />
+  <path d="M314 106L170 282H266L240 406L384 230H288L314 106Z" fill="url(#satSetGold)" />
+  <rect x="352" y="352" width="64" height="64" rx="16" fill="#34D399" />
+</svg>

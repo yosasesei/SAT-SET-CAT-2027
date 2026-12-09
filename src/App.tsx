@@ -5,8 +5,11 @@ import { HomeView } from './components/HomeView';
 import { LeaderboardFirebaseView } from './components/LeaderboardFirebaseView';
 import { MateriView } from './components/MateriView';
 import { MiniTryOutView } from './components/MiniTryOutView';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { Navbar, type AppRoute } from './components/Navbar';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { TryOutCatView } from './components/TryOutCatView';
+import { initNativeShell } from './utils/mobilePlatform';
 import type {
   AuthUserProfile,
   BankSoalDataset,
@@ -70,6 +73,7 @@ export default function App() {
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
 
   useEffect(() => {
+    void initNativeShell();
     const unsub = initAuth(
       (profile) => {
         setUser(profile);
@@ -94,8 +98,12 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    void loadLeaderboard();
-  }, [loadLeaderboard]);
+    if (user) {
+      void loadLeaderboard();
+    } else {
+      setLeaderboard([]);
+    }
+  }, [user, loadLeaderboard]);
 
   const loadBankSoal = useCallback(async () => {
     setLoading(true);
@@ -198,7 +206,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[#0F1613] text-[#F2F4EF]">
+      <div className="min-h-screen flex flex-col bg-[#0F1613] text-[#F2F4EF] pb-20 md:pb-0">
         <Navbar activeRoute={route} onNavigate={handleNavigate} examLocked={examLocked} />
 
         <main className="flex-1">
@@ -301,6 +309,14 @@ export default function App() {
             </div>
           </div>
         </footer>
+
+        <MobileBottomNav
+          activeRoute={route}
+          isAuthenticated={Boolean(user && !needsAuth)}
+          examLocked={examLocked}
+          onNavigate={handleNavigate}
+        />
+        <OfflineIndicator />
       </div>
     </MotionConfig>
   );

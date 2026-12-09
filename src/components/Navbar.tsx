@@ -1,6 +1,7 @@
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { BrandMark } from './BrandMark';
+import { PWAInstallButton } from './PWAInstallButton';
 
 export type AppRoute = 'beranda' | 'materi' | 'mini' | 'cat' | 'bank' | 'leaderboard';
 
@@ -27,8 +28,8 @@ export function Navbar({ activeRoute, onNavigate, examLocked = false }: NavbarPr
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#A4B8AA]/15 bg-[#0F1613]/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-8 px-4 py-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-[#A4B8AA]/15 bg-[#0F1613]/95 backdrop-blur-sm pt-[env(safe-area-inset-top)]">
+      <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 sm:gap-8 px-4 py-3 sm:px-6 lg:px-8">
         {/* Zone 1: Single-element typographic brand emblem */}
         <button
           type="button"
@@ -67,13 +68,15 @@ export function Navbar({ activeRoute, onNavigate, examLocked = false }: NavbarPr
           })}
         </nav>
 
-        {/* Zone 3: 1 primary CTA + mobile toggle */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 3: Install App (when available) + 1 primary CTA + mobile toggle */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <PWAInstallButton compact />
+
           <button
             type="button"
             disabled={examLocked && activeRoute !== 'cat'}
             onClick={() => handleNav('cat')}
-            className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E6CB7A] disabled:opacity-50 ${
+            className={`px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E6CB7A] disabled:opacity-50 ${
               activeRoute === 'cat'
                 ? 'bg-[#E6CB7A] text-[#0F1613]'
                 : 'bg-[#D4AF37] text-[#0F1613] hover:bg-[#E6CB7A]'
