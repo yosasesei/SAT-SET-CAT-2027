@@ -1,0 +1,6 @@
+{
+  "name": "NusaAbdi CAT — Try Out CPNS HOTS",
+  "description": "Aplikasi try out SKD CPNS HOTS berbasis web dengan bank soal 2.040 butir JSON terverifikasi, materi kisi-kisi terbaru, mini try out, dan simulasi CAT BKN.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
