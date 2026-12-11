@@ -1,30 +1,26 @@
 import {
   AlertTriangle,
   ArrowRight,
+  Bot,
   BookOpen,
   CheckCircle2,
   Clock,
   FileJson2,
-  Globe,
   Layers,
-  Lock,
   ShieldCheck,
   Timer,
-  Trophy,
   Zap,
 } from 'lucide-react';
 import { motion } from 'motion/react';
-import type { AuthUserProfile, BankSoalMetadata, HasilTryOut } from '../types/cpns';
+import type { BankSoalMetadata, HasilTryOut } from '../types/cpns';
 import { formatTimer } from '../utils/examEngine';
 import type { AppRoute } from './Navbar';
 
 interface HomeViewProps {
   metadata: BankSoalMetadata | null;
   history: HasilTryOut[];
-  user: AuthUserProfile | null;
   onNavigate: (route: AppRoute) => void;
   onClearHistory: () => void;
-  onOpenLoginModal: () => void;
 }
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
@@ -32,24 +28,11 @@ const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 export function HomeView({
   metadata,
   history,
-  user,
   onNavigate,
   onClearHistory,
-  onOpenLoginModal,
 }: HomeViewProps) {
   const totalQuestions = metadata?.totalSoal ?? 2040;
   const bestScore = history.reduce((max, h) => (h.totalSkor > max ? h.totalSkor : max), 0);
-  const isAuthenticated = Boolean(user);
-
-  const handleGuardedNavigate = (route: AppRoute) => {
-    if (route === 'cat' || route === 'mini') {
-      if (!isAuthenticated) {
-        onOpenLoginModal();
-        return;
-      }
-    }
-    onNavigate(route);
-  };
 
   return (
     <div className="mx-auto max-w-[1360px] px-4 py-8 sm:px-6 lg:px-8 lg:py-12 space-y-12">
@@ -78,11 +61,11 @@ export function HomeView({
             </div>
 
             <h1 className="font-display text-3xl font-bold leading-[1.12] tracking-tight text-[#F2F4EF] sm:text-5xl [text-wrap:balance]">
-              Persiapan SKD CPNS HOTS yang Cepat, Presisi, dan Siap CAT BKN
+              Persiapan SKD CPNS HOTS yang Cepat, Presisi, &amp; Siap CAT BKN
             </h1>
 
             <p className="max-w-2xl text-base leading-relaxed text-[#C7D4CB]">
-              Kuasai Tes Wawasan Kebangsaan, Tes Inteligensi Umum, dan Tes Karakteristik Pribadi melalui bank soal JSON berjumlah {totalQuestions.toLocaleString('id-ID')} butir HOTS terverifikasi—lengkap dengan materi kisi-kisi terbaru, mini try out cepat, simulasi CAT BKN 110 soal, serta leaderboard nasional terintegrasi Cloud.
+              Kuasai TWK, TIU, dan TKP melalui bank soal JSON berjumlah {totalQuestions.toLocaleString('id-ID')} butir HOTS terverifikasi—lengkap dengan materi kisi-kisi terbaru, mini try out cepat, simulasi CAT BKN 110 soal, serta Tutor AI Gemini untuk penjelasan mendalam.
             </p>
           </div>
 
@@ -92,10 +75,9 @@ export function HomeView({
               whileHover={{ y: -2 }}
               whileTap={{ scale: 0.98 }}
               transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-              onClick={() => handleGuardedNavigate('cat')}
+              onClick={() => onNavigate('cat')}
               className="inline-flex items-center gap-2.5 rounded-lg bg-[#D4AF37] px-5 py-3 text-sm font-semibold text-[#0F1613] transition-colors hover:bg-[#E6CB7A] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E6CB7A]"
             >
-              {!isAuthenticated && <Lock className="h-4 w-4" aria-hidden="true" />}
               <span>Mulai Try Out CAT 110 Soal</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </motion.button>
@@ -105,24 +87,24 @@ export function HomeView({
               whileHover={{ y: -2 }}
               whileTap={{ scale: 0.98 }}
               transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-              onClick={() => handleGuardedNavigate('mini')}
+              onClick={() => onNavigate('mini')}
               className="inline-flex items-center gap-2 rounded-lg border border-[#A4B8AA]/25 bg-[#1E2B25] px-5 py-3 text-sm font-medium text-[#F2F4EF] transition-colors hover:border-[#D4AF37]/60 hover:text-[#E6CB7A] cursor-pointer"
             >
-              {!isAuthenticated && <Lock className="h-3.5 w-3.5 text-[#D4AF37]" aria-hidden="true" />}
               <Clock className="h-4 w-4 text-[#D4AF37]" aria-hidden="true" />
               <span>Latihan Mini Try Out</span>
             </motion.button>
 
-            {!isAuthenticated && (
-              <button
-                type="button"
-                onClick={onOpenLoginModal}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-4 py-3 text-sm font-semibold text-[#E6CB7A] hover:bg-[#D4AF37]/20 cursor-pointer"
-              >
-                <Lock className="h-4 w-4" aria-hidden="true" />
-                <span>Masuk Google untuk Buka Try Out</span>
-              </button>
-            )}
+            <motion.button
+              type="button"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+              onClick={() => onNavigate('ai-tutor')}
+              className="inline-flex items-center gap-2 rounded-lg border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-4 py-3 text-sm font-semibold text-[#E6CB7A] hover:bg-[#D4AF37]/20 cursor-pointer"
+            >
+              <Bot className="h-4 w-4 text-[#D4AF37]" aria-hidden="true" />
+              <span>Buat Soal dengan AI</span>
+            </motion.button>
           </div>
         </div>
 
@@ -207,7 +189,7 @@ export function HomeView({
         })}
       </section>
 
-      {/* Primary Learning & Leaderboard Modes */}
+      {/* Primary Learning & AI Modes */}
       <section aria-labelledby="heading-mode-belajar" className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -215,7 +197,7 @@ export function HomeView({
               Empat Pilar Persiapan SAT-SET-CAT
             </h2>
             <p className="mt-1 text-sm text-[#B8C7BC]">
-              Pahami konsep inti, asah kecepatan di mini try out, uji ketahanan simulasi CAT 110 soal, lalu pantau peringkat Anda di Leaderboard Nasional.
+              Pahami konsep inti, asah kecepatan di mini try out, uji ketahanan simulasi CAT 110 soal, dan buat soal baru dengan Gemini AI.
             </p>
           </div>
         </div>
@@ -253,17 +235,13 @@ export function HomeView({
           <motion.div
             whileHover={{ y: -3 }}
             transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-            className={`flex flex-col justify-between rounded-xl border p-6 transition-colors ${
-              isAuthenticated
-                ? 'border-[#A4B8AA]/15 bg-[#16201C] hover:border-[#D4AF37]/40'
-                : 'border-[#D4AF37]/30 bg-[#16201C]/90'
-            }`}
+            className="flex flex-col justify-between rounded-xl border border-[#A4B8AA]/15 bg-[#16201C] p-6 transition-colors hover:border-[#D4AF37]/40"
           >
             <div>
               <div className="flex items-center justify-between text-xs font-medium text-[#7F9486]">
                 <span>02 · Latihan Terfokus</span>
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#D4AF37]/25 bg-[#1E2B25] text-[#D4AF37]">
-                  {isAuthenticated ? <Zap className="h-4 w-4" /> : <Lock className="h-4 w-4 text-[#D4AF37]" />}
+                  <Zap className="h-4 w-4" />
                 </span>
               </div>
               <h3 className="mt-4 font-display text-lg font-bold text-[#F2F4EF]">
@@ -275,11 +253,10 @@ export function HomeView({
             </div>
             <button
               type="button"
-              onClick={() => handleGuardedNavigate('mini')}
+              onClick={() => onNavigate('mini')}
               className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#E6CB7A] hover:underline cursor-pointer"
             >
-              {!isAuthenticated && <Lock className="h-3.5 w-3.5" aria-hidden="true" />}
-              <span>{isAuthenticated ? 'Mulai Mini Try Out' : 'Masuk untuk Membuka'}</span>
+              <span>Mulai Mini Try Out</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </motion.div>
@@ -287,15 +264,13 @@ export function HomeView({
           <motion.div
             whileHover={{ y: -3 }}
             transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-            className={`flex flex-col justify-between rounded-xl border p-6 ${
-              isAuthenticated ? 'border-[#D4AF37]/40 bg-[#1A2621]' : 'border-[#A4B8AA]/20 bg-[#16201C]'
-            }`}
+            className="flex flex-col justify-between rounded-xl border border-[#D4AF37]/40 bg-[#1A2621] p-6"
           >
             <div>
               <div className="flex items-center justify-between text-xs font-medium text-[#E6CB7A]">
                 <span>03 · Simulasi Resmi</span>
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#D4AF37]/40 bg-[#0F1613] text-[#E6CB7A]">
-                  {isAuthenticated ? <ShieldCheck className="h-4 w-4" /> : <Lock className="h-4 w-4 text-[#D4AF37]" />}
+                  <ShieldCheck className="h-4 w-4" />
                 </span>
               </div>
               <h3 className="mt-4 font-display text-lg font-bold text-[#F2F4EF]">
@@ -307,15 +282,10 @@ export function HomeView({
             </div>
             <button
               type="button"
-              onClick={() => handleGuardedNavigate('cat')}
-              className={`mt-6 inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors cursor-pointer ${
-                isAuthenticated
-                  ? 'bg-[#D4AF37] text-[#0F1613] hover:bg-[#E6CB7A]'
-                  : 'border border-[#D4AF37]/60 bg-[#1E2B25] text-[#E6CB7A] hover:bg-[#293A32]'
-              }`}
+              onClick={() => onNavigate('cat')}
+              className="mt-6 inline-flex items-center justify-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2.5 text-sm font-semibold text-[#0F1613] hover:bg-[#E6CB7A] transition-colors cursor-pointer"
             >
-              {!isAuthenticated && <Lock className="h-3.5 w-3.5" aria-hidden="true" />}
-              <span>{isAuthenticated ? 'Masuk Ruang CAT' : 'Masuk untuk Membuka CAT'}</span>
+              <span>Masuk Ruang CAT</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </motion.div>
@@ -326,25 +296,25 @@ export function HomeView({
             className="flex flex-col justify-between rounded-xl border border-[#A4B8AA]/15 bg-[#16201C] p-6 transition-colors hover:border-[#D4AF37]/40"
           >
             <div>
-              <div className="flex items-center justify-between text-xs font-medium text-[#7F9486]">
-                <span>04 · Peringkat Nasional</span>
+              <div className="flex items-center justify-between text-xs font-medium text-[#E6CB7A]">
+                <span>04 · Kecerdasan Buatan</span>
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#D4AF37]/25 bg-[#1E2B25] text-[#D4AF37]">
-                  <Trophy className="h-4 w-4" aria-hidden="true" />
+                  <Bot className="h-4 w-4" aria-hidden="true" />
                 </span>
               </div>
               <h3 className="mt-4 font-display text-lg font-bold text-[#F2F4EF]">
-                Leaderboard Cloud
+                AI Tutor &amp; Generator
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#B8C7BC]">
-                Pantau peringkat skor terbaik Anda bersaing dengan seluruh peserta di seluruh Indonesia secara real-time.
+                Minta penjelasan mendalam dan buat soal latihan HOTS tambahan secara dinamis menggunakan Gemini AI.
               </p>
             </div>
             <button
               type="button"
-              onClick={() => onNavigate('leaderboard')}
+              onClick={() => onNavigate('ai-tutor')}
               className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#E6CB7A] hover:underline cursor-pointer"
             >
-              <span>{isAuthenticated ? 'Buka Leaderboard' : 'Lihat Leaderboard'}</span>
+              <span>Buka AI Tutor</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </motion.div>
@@ -359,7 +329,7 @@ export function HomeView({
               Riwayat Evaluasi Try Out
             </h2>
             <p className="mt-1 text-xs text-[#B8C7BC]">
-              Catatan hasil Mini Try Out dan Try Out CAT tersimpan otomatis di peramban Anda.
+              Catatan hasil Mini Try Out dan Try Out CAT tersimpan otomatis di perangkat Anda.
             </p>
           </div>
           {history.length > 0 && (
@@ -376,7 +346,7 @@ export function HomeView({
         {history.length === 0 ? (
           <div className="py-10 text-center">
             <p className="text-sm text-[#B8C7BC]">
-              Belum ada sesi try out yang diselesaikan. Masuk dengan Google lalu mulai Try Out CAT atau Mini Try Out untuk merekam skor Anda.
+              Belum ada sesi try out yang diselesaikan. Mulai Try Out CAT atau Mini Try Out untuk merekam skor Anda.
             </p>
           </div>
         ) : (

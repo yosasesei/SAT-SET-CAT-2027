@@ -1,7 +1,8 @@
-import { ArrowLeft, ArrowRight, Bookmark, CheckCircle2, Clock, Flag, RotateCcw, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, CheckCircle2, Clock, Flag, RotateCcw, AlertTriangle, Bot } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import type { HasilTryOut, KategoriSubtes, KodeOpsi, SoalCPNS } from '../types/cpns';
 import { formatTimer, hitungSkorTryOut, seleksiPaketMini } from '../utils/examEngine';
+import { AiExplanationModal } from './AiExplanationModal';
 import { FiguralDiagram } from './FiguralDiagram';
 
 interface MiniTryOutViewProps {
@@ -26,6 +27,7 @@ export function MiniTryOutView({ allSoal, onSaveResult, autoStart = false }: Min
   const [secondsLeft, setSecondsLeft] = useState<number>(900);
   const [totalSecondsLimit, setTotalSecondsLimit] = useState<number>(900);
   const [hasil, setHasil] = useState<HasilTryOut | null>(null);
+  const [aiModalSoal, setAiModalSoal] = useState<SoalCPNS | null>(null);
 
   const startMini = useCallback(
     (customFokus = fokus, customJumlah = jumlah) => {
@@ -399,9 +401,19 @@ export function MiniTryOutView({ allSoal, onSaveResult, autoStart = false }: Min
             </div>
 
             {isRevealed && (
-              <div className="rounded-xl border border-[#D4AF37]/30 bg-[#1A2621] p-5 space-y-2">
-                <div className="text-xs font-semibold text-[#E6CB7A]">
-                  Pembahasan HOTS · Kunci Terbaik: {currentSoal.kunci}
+              <div className="rounded-xl border border-[#D4AF37]/30 bg-[#1A2621] p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="text-xs font-semibold text-[#E6CB7A]">
+                    Pembahasan HOTS · Kunci Terbaik: {currentSoal.kunci}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setAiModalSoal(currentSoal)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4AF37]/50 bg-[#0F1613] px-3 py-1.5 text-xs font-semibold text-[#E6CB7A] hover:bg-[#1E2B25] cursor-pointer"
+                  >
+                    <Bot className="h-3.5 w-3.5 text-[#D4AF37]" />
+                    <span>Tanya AI Tutor</span>
+                  </button>
                 </div>
                 <p className="text-sm leading-relaxed text-[#E5ECE7]">{currentSoal.pembahasan}</p>
               </div>
@@ -490,6 +502,7 @@ export function MiniTryOutView({ allSoal, onSaveResult, autoStart = false }: Min
             </div>
           </aside>
         </div>
+        {aiModalSoal && <AiExplanationModal soal={aiModalSoal} onClose={() => setAiModalSoal(null)} />}
       </div>
     );
   }
@@ -625,13 +638,25 @@ export function MiniTryOutView({ allSoal, onSaveResult, autoStart = false }: Min
                   ))}
                 </div>
 
-                <p className="text-xs leading-relaxed text-[#C7D4CB] border-t border-[#A4B8AA]/12 pt-3">
-                  <strong className="text-[#E6CB7A]">Pembahasan:</strong> {s.pembahasan}
-                </p>
+                <div className="flex items-center justify-between border-t border-[#A4B8AA]/12 pt-3 gap-3">
+                  <p className="text-xs leading-relaxed text-[#C7D4CB] flex-1">
+                    <strong className="text-[#E6CB7A]">Pembahasan:</strong> {s.pembahasan}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setAiModalSoal(s)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#D4AF37]/40 bg-[#0F1613] px-2.5 py-1.5 text-[11px] font-semibold text-[#E6CB7A] hover:bg-[#1E2B25] cursor-pointer shrink-0"
+                  >
+                    <Bot className="h-3.5 w-3.5 text-[#D4AF37]" aria-hidden="true" />
+                    <span>Tanya AI</span>
+                  </button>
+                </div>
               </article>
             );
           })}
         </div>
+
+        {aiModalSoal && <AiExplanationModal soal={aiModalSoal} onClose={() => setAiModalSoal(null)} />}
       </div>
     );
   }

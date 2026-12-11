@@ -1,9 +1,9 @@
-import { Menu, X } from 'lucide-react';
+import { Bot, Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { BrandMark } from './BrandMark';
 import { PWAInstallButton } from './PWAInstallButton';
 
-export type AppRoute = 'beranda' | 'materi' | 'mini' | 'cat' | 'bank' | 'leaderboard';
+export type AppRoute = 'beranda' | 'materi' | 'mini' | 'cat' | 'bank' | 'ai-tutor';
 
 interface NavbarProps {
   activeRoute: AppRoute;
@@ -16,7 +16,7 @@ const NAV_LINKS: Array<{ id: AppRoute; label: string }> = [
   { id: 'materi', label: 'Materi & Kisi' },
   { id: 'mini', label: 'Mini Try Out' },
   { id: 'bank', label: 'Bank Soal' },
-  { id: 'leaderboard', label: 'Leaderboard' },
+  { id: 'ai-tutor', label: 'AI Tutor & Generator' },
 ];
 
 export function Navbar({ activeRoute, onNavigate, examLocked = false }: NavbarProps) {
@@ -40,7 +40,7 @@ export function Navbar({ activeRoute, onNavigate, examLocked = false }: NavbarPr
           <BrandMark size="sm" />
         </button>
 
-        {/* Zone 2: 5 concise single-line navigation links */}
+        {/* Zone 2: Navigation links */}
         <nav aria-label="Navigasi utama" className="hidden md:flex items-center gap-6 lg:gap-7">
           {NAV_LINKS.map((link) => {
             const isActive = activeRoute === link.id;
@@ -68,9 +68,19 @@ export function Navbar({ activeRoute, onNavigate, examLocked = false }: NavbarPr
           })}
         </nav>
 
-        {/* Zone 3: Install App (when available) + 1 primary CTA + mobile toggle */}
+        {/* Zone 3: Install App + AI Generator CTA + mobile toggle */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <PWAInstallButton compact />
+
+          <button
+            type="button"
+            disabled={examLocked && activeRoute !== 'ai-tutor'}
+            onClick={() => handleNav('ai-tutor')}
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#D4AF37]/50 bg-[#1E2B25] px-3.5 py-2 text-xs font-semibold text-[#E6CB7A] hover:bg-[#293A32] cursor-pointer"
+          >
+            <Bot className="h-4 w-4 text-[#D4AF37]" />
+            <span>AI Soal Baru</span>
+          </button>
 
           <button
             type="button"

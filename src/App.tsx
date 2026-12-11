@@ -1,8 +1,8 @@
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
+import { AiTutorView } from './components/AiTutorView';
 import { BankSoalJsonView } from './components/BankSoalJsonView';
 import { HomeView } from './components/HomeView';
-import { LeaderboardFirebaseView } from './components/LeaderboardFirebaseView';
 import { MateriView } from './components/MateriView';
 import { MiniTryOutView } from './components/MiniTryOutView';
 import { MobileBottomNav } from './components/MobileBottomNav';
@@ -11,20 +11,11 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { TryOutCatView } from './components/TryOutCatView';
 import { initNativeShell } from './utils/mobilePlatform';
 import type {
-  AuthUserProfile,
   BankSoalDataset,
   BankSoalMetadata,
   HasilTryOut,
-  LeaderboardEntry,
   SoalCPNS,
 } from './types/cpns';
-import {
-  fetchGlobalLeaderboard,
-  googleSignIn,
-  initAuth,
-  logout,
-  syncScoreToFirestore,
-} from './utils/firebaseService';
 
 const HISTORY_STORAGE_KEY = 'satsetcat_tryout_history_v1';
 const LEGACY_HISTORY_STORAGE_KEY = 'nusaabdi_tryout_history_v1';
@@ -47,10 +38,10 @@ export default function App() {
     const params = new URLSearchParams(window.location.search);
     if (params.get('autostart') === '1') return 'mini';
     const v = params.get('view');
-    if (v === 'materi' || v === 'mini' || v === 'cat' || v === 'bank' || v === 'leaderboard') {
+    if (v === 'materi' || v === 'mini' || v === 'cat' || v === 'bank' || v === 'ai-tutor') {
       return v;
     }
-    if (v === 'login') return 'leaderboard';
+    if (v === 'leaderboard') return 'ai-tutor';
     return 'beranda';
   });
 
@@ -65,45 +56,9 @@ export default function App() {
   const [history, setHistory] = useState<HasilTryOut[]>(() => readStoredHistory());
   const [examLocked, setExamLocked] = useState<boolean>(false);
 
-  // Firebase Auth & Firestore Leaderboard state
-  const [user, setUser] = useState<AuthUserProfile | null>(null);
-  const [needsAuth, setNeedsAuth] = useState<boolean>(true);
-  const [isLoggingIn, setIsLoggingIn] = useState<boolean>(false);
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
-
   useEffect(() => {
     void initNativeShell();
-    const unsub = initAuth(
-      (profile) => {
-        setUser(profile);
-        setNeedsAuth(false);
-        setAuthError(null);
-      },
-      () => {
-        setUser(null);
-        setNeedsAuth(true);
-      }
-    );
-    return () => unsub();
   }, []);
-
-  const loadLeaderboard = useCallback(async () => {
-    try {
-      const entries = await fetchGlobalLeaderboard();
-      setLeaderboard(entries);
-    } catch {
-      // Ignore
-    }
-  }, []);
-
-  useEffect(() => {
-    if (user) {
-      void loadLeaderboard();
-    } else {
-      setLeaderboard([]);
-    }
-  }, [user, loadLeaderboard]);
 
   const loadBankSoal = useCallback(async () => {
     setLoading(true);
@@ -127,57 +82,17 @@ export default function App() {
     void loadBankSoal();
   }, [loadBankSoal]);
 
-  const handleLogin = useCallback(async () => {
-    setIsLoggingIn(true);
-    setAuthError(null);
-    try {
-      const profile = await googleSignIn();
-      setUser(profile);
-      setNeedsAuth(false);
-      void loadLeaderboard();
-      // If user was trying to access tryout, navigate to leaderboards or back
-      setRoute('beranda');
-    } catch (err) {
-      setAuthError(
-        err instanceof Error
-          ? err.message
-          : 'Gagal masuk dengan Google. Pastikan pop-up tidak diblokir peramban.'
-      );
-    } finally {
-      setIsLoggingIn(false);
-    }
-  }, [loadLeaderboard]);
-
-  const handleLogout = useCallback(async () => {
-    await logout();
-    setUser(null);
-    setNeedsAuth(true);
-    setRoute('beranda');
+  const handleSaveResult = useCallback((hasil: HasilTryOut) => {
+    setHistory((prev) => {
+      const next = [hasil, ...prev].slice(0, 30);
+      try {
+        window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore
+      }
+      return next;
+    });
   }, []);
-
-  const handleSyncScore = useCallback(async () => {
-    if (!user) return;
-    const updated = await syncScoreToFirestore(user, history);
-    setLeaderboard(updated);
-  }, [user, history]);
-
-  const handleSaveResult = useCallback(
-    (hasil: HasilTryOut) => {
-      setHistory((prev) => {
-        const next = [hasil, ...prev].slice(0, 30);
-        try {
-          window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(next));
-        } catch {
-          // Ignore
-        }
-        if (user) {
-          void syncScoreToFirestore(user, next).then((entries) => setLeaderboard(entries));
-        }
-        return next;
-      });
-    },
-    [user]
-  );
 
   const handleClearHistory = useCallback(() => {
     setHistory([]);
@@ -192,16 +107,11 @@ export default function App() {
   const handleNavigate = useCallback(
     (target: AppRoute) => {
       if (examLocked && target !== route) return;
-      if ((target === 'cat' || target === 'mini') && !user) {
-        setRoute('leaderboard');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
       setAutoStartMini(false);
       setRoute(target);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [examLocked, route, user]
+    [examLocked, route]
   );
 
   return (
@@ -244,10 +154,8 @@ export default function App() {
                   <HomeView
                     metadata={metadata}
                     history={history}
-                    user={user}
                     onNavigate={handleNavigate}
                     onClearHistory={handleClearHistory}
-                    onOpenLoginModal={() => handleNavigate('leaderboard')}
                   />
                 )}
                 {route === 'materi' && <MateriView onNavigate={handleNavigate} />}
@@ -266,20 +174,7 @@ export default function App() {
                   />
                 )}
                 {route === 'bank' && <BankSoalJsonView allSoal={allSoal} metadata={metadata} />}
-                {route === 'leaderboard' && (
-                  <LeaderboardFirebaseView
-                    user={user}
-                    needsAuth={needsAuth}
-                    isLoggingIn={isLoggingIn}
-                    authError={authError}
-                    history={history}
-                    leaderboard={leaderboard}
-                    onLogin={handleLogin}
-                    onLogout={handleLogout}
-                    onSyncScore={handleSyncScore}
-                    onRefreshLeaderboard={loadLeaderboard}
-                  />
-                )}
+                {route === 'ai-tutor' && <AiTutorView />}
               </motion.div>
             </AnimatePresence>
           )}
@@ -301,10 +196,10 @@ export default function App() {
               <span aria-hidden="true">·</span>
               <button
                 type="button"
-                onClick={() => handleNavigate('leaderboard')}
+                onClick={() => handleNavigate('ai-tutor')}
                 className="text-[#E6CB7A] hover:underline cursor-pointer"
               >
-                Leaderboard Global
+                AI Tutor &amp; Generator
               </button>
             </div>
           </div>
@@ -312,7 +207,6 @@ export default function App() {
 
         <MobileBottomNav
           activeRoute={route}
-          isAuthenticated={Boolean(user && !needsAuth)}
           examLocked={examLocked}
           onNavigate={handleNavigate}
         />

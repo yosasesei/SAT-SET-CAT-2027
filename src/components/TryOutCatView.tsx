@@ -2,6 +2,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Bot,
   CheckCircle2,
   Clock,
   Flag,
@@ -16,6 +17,7 @@ import {
   hitungSkorTryOut,
   seleksiPaketCat,
 } from '../utils/examEngine';
+import { AiExplanationModal } from './AiExplanationModal';
 import { FiguralDiagram } from './FiguralDiagram';
 
 interface TryOutCatViewProps {

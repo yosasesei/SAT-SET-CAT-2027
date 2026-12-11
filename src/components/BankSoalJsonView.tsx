@@ -1,7 +1,8 @@
-import { Code2, Download, Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Bot, Code2, Download, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { BankSoalMetadata, KategoriSubtes, SoalCPNS } from '../types/cpns';
 import { filterSoalBank } from '../utils/examEngine';
+import { AiExplanationModal } from './AiExplanationModal';
 import { FiguralDiagram } from './FiguralDiagram';
 
 interface BankSoalJsonViewProps {
@@ -17,6 +18,7 @@ export function BankSoalJsonView({ allSoal, metadata }: BankSoalJsonViewProps) {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [page, setPage] = useState<number>(1);
   const [showRawJsonId, setShowRawJsonId] = useState<string | null>(null);
+  const [aiModalSoal, setAiModalSoal] = useState<SoalCPNS | null>(null);
 
   const subMateriOptions = useMemo(() => {
     const set = new Set<string>();
@@ -252,15 +254,26 @@ export function BankSoalJsonView({ allSoal, metadata }: BankSoalJsonViewProps) {
                 </div>
 
                 {!isRaw && (
-                  <p className="border-t border-[#A4B8AA]/12 pt-3 text-xs leading-relaxed text-[#B8C7BC]">
-                    <strong className="text-[#E6CB7A]">Pembahasan ({item.kunci}):</strong> {item.pembahasan}
-                  </p>
+                  <div className="flex items-center justify-between gap-3 border-t border-[#A4B8AA]/12 pt-3">
+                    <p className="text-xs leading-relaxed text-[#B8C7BC] flex-1">
+                      <strong className="text-[#E6CB7A]">Pembahasan ({item.kunci}):</strong> {item.pembahasan}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setAiModalSoal(item)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#D4AF37]/40 bg-[#0F1613] px-2.5 py-1.5 text-[11px] font-semibold text-[#E6CB7A] hover:bg-[#1E2B25] cursor-pointer shrink-0"
+                    >
+                      <Bot className="h-3.5 w-3.5 text-[#D4AF37]" aria-hidden="true" />
+                      <span>Tanya AI</span>
+                    </button>
+                  </div>
                 )}
               </article>
             );
           })}
         </div>
       )}
+      {aiModalSoal && <AiExplanationModal soal={aiModalSoal} onClose={() => setAiModalSoal(null)} />}
     </div>
   );
 }
